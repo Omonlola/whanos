@@ -1,0 +1,142 @@
+Le **projet Whanos** est un projet **DevOps complet** qui consiste à construire une infrastructure capable de **déployer
+automatiquement n’importe quelle application** dès qu’un développeur fait un **push sur un dépôt Git** compatible.
+
+---
+
+## 🚀 Objectif général
+
+Créer un système appelé **Whanos** qui :
+
+1. **Récupère** automatiquement le dépôt Git d’un développeur.
+2. **Analyse** le code pour identifier le langage utilisé.
+3. **Construit** une image Docker adaptée au langage.
+4. **Publie** cette image sur un **registre Docker**.
+5. **Déploie** l’application automatiquement dans un **cluster Kubernetes** si un fichier `whanos.yml` est présent.
+
+---
+
+## 🧩 Les différentes parties du projet
+
+### 1. **Infrastructure Docker**
+
+* Créer des images Docker “**Whanos images**” pour chaque langage :
+
+  * C (`whanos-c`)
+  * Java (`whanos-java`)
+  * JavaScript (`whanos-javascript`)
+  * Python (`whanos-python`)
+  * Befunge (`whanos-befunge`)
+* Pour chaque langage, deux types d’images :
+
+  * **Base** (`Dockerfile.base`) : image de base pour les utilisateurs qui veulent la personnaliser.
+  * **Standalone** (`Dockerfile.standalone`) : image prête à exécuter directement l’application.
+
+### 2. **Jenkins (Automatisation du pipeline CI/CD)**
+
+* Installer et configurer **Jenkins** pour automatiser les étapes :
+
+  * Récupération du code.
+  * Construction de l’image Docker.
+  * Déploiement automatique.
+* Créer des **jobs Jenkins** :
+
+  * Un job pour chaque base image.
+  * Un job global “Build all base images”.
+  * Un job “link-project” pour connecter un dépôt externe au pipeline Whanos.
+  * Des jobs dynamiques créés automatiquement pour chaque projet lié.
+
+### 3. **Kubernetes (Déploiement automatisé)**
+
+* Déployer les applications construites sur un **cluster Kubernetes**.
+* Le fichier `whanos.yml` d’un projet indique :
+
+  * le **nombre de replicas**,
+  * les **ressources nécessaires** (CPU/RAM),
+  * les **ports exposés**.
+* Le cluster doit avoir **au moins 2 nœuds**.
+* Les services exposés doivent être **accessibles de l’extérieur**.
+
+### 4. **Ansible (Déploiement de l’infrastructure)**
+
+* Automatiser l’installation et la configuration de :
+
+  * Jenkins,
+  * le cluster Kubernetes,
+  * le registre Docker.
+* Le déploiement doit être **idempotent** et **reproductible** (bonne pratique Ansible).
+
+### 5. **Structure du dépôt de rendu**
+
+```
+images/
+ ├── c/
+ │   ├── Dockerfile.base
+ │   └── Dockerfile.standalone
+ ├── java/
+ │   ├── Dockerfile.base
+ │   └── Dockerfile.standalone
+ ├── javascript/
+ │   ├── Dockerfile.base
+ │   └── Dockerfile.standalone
+ └── python/
+     ├── Dockerfile.base
+     └── Dockerfile.standalone
+
+docs/
+ └── documentation complète
+```
+
+* Fichiers pour Jenkins, Kubernetes et Ansible dans le dépôt.
+
+---
+
+## 🧠 Notions à maîtriser
+
+### 🔹 **Docker**
+
+* Construction d’images (`Dockerfile`).
+* Utilisation de **Docker registry**.
+* Gestion de dépendances et optimisation des images (multistage build, nettoyage).
+
+### 🔹 **Jenkins**
+
+* Configuration de jobs freestyle et pipeline.
+* Gestion des credentials (pour Git, Docker registry).
+* Déclenchement automatique à chaque commit (`poll SCM`).
+
+### 🔹 **Ansible**
+
+* Rédaction de playbooks idempotents.
+* Déploiement de services (Jenkins, Docker, Kubernetes).
+* Utilisation de **rôles** et **Ansible Galaxy**.
+
+### 🔹 **Kubernetes**
+
+* Gestion des **pods**, **services**, **déploiements**.
+* Lecture et écriture de fichiers YAML de configuration.
+* Exposition des services (NodePort, Ingress...).
+
+### 🔹 **Git / GitHub**
+
+* Intégration de dépôts externes (publics et privés).
+* Gestion des clés et authentification Jenkins ↔ Git.
+
+### 🔹 **YAML & Scripting**
+
+* Syntaxe YAML pour Kubernetes et Jenkins.
+* Bash ou Python pour scripts d’automatisation.
+
+---
+
+## 🧭 En résumé
+
+| Étape                  | Technologie principale | Objectif                                                       |
+| ---------------------- | ---------------------- | -------------------------------------------------------------- |
+| 1. Création des images | Docker                 | Préparer des environnements pour chaque langage                |
+| 2. Automatisation      | Jenkins                | Déclencher la construction et le déploiement automatiquement   |
+| 3. Déploiement         | Kubernetes             | Héberger et exposer les applications construites               |
+| 4. Infrastructure      | Ansible                | Installer et orchestrer tout le système de manière automatisée |
+
+---
+
+Souhaitez-tu que je te fasse un **schéma visuel** de l’architecture complète (Git → Jenkins → Docker → Kubernetes → Utilisateur) pour mieux comprendre le flux du projet ?

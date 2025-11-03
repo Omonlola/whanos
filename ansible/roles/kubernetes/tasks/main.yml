@@ -1,0 +1,85 @@
+- name: Install dependencies for Kubernetes
+  apt:
+    name:
+      - apt-transport-https
+      - ca-certificates
+      - curl
+      - gnupg
+    state: present
+    update_cache: yes
+  become: true
+
+- name: Add Google Cloud public signing key
+  ansible.builtin.shell: |
+    curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.30/deb/Release.key | gpg --dearmor -o /usr/share/keyrings/kubernetes-apt-keyring.gpg
+  args:
+    creates: /usr/share/keyrings/kubernetes-apt-keyring.gpg
+  become: true
+
+- name: Add Kubernetes APT repository
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.30/deb/ /"
+    state: present
+    filename: kubernetes
+  become: true
+
+- name: Update APT cache
+  apt:
+    update_cache: yes
+  become: true
+
+- name: Install Kubernetes components
+  apt:
+    name:
+      - kubelet
+      - kubeadm
+      - kubectl
+    state: present
+  become: true
+
+- name: Hold Kubernetes packages at current version (avoid auto-upgrade)
+  ansible.builtin.shell: |
+    apt-mark hold kubelet kubeadm kubectl
+  become: true
+
+- name: Initialize Kubernetes cluster (master only)
+  command: kubeadm init --pod-network-cidr=10.244.0.0/16
+  args:
+    creates: /etc/kubernetes/admin.conf
+  become: true
+  when: inventory_hostname == "master"
+
+- name: Set up kubeconfig for the default user
+  become: true
+  when: inventory_hostname == "master"
+  shell: |
+    mkdir -p /home/{{ ansible_user }}/.kube
+    cp -i /etc/kubernetes/admin.conf /home/{{ ansible_user }}/.kube/config
+    chown {{ ansible_user }}:{{ ansible_user }} /home/{{ ansible_user }}/.kube/config
+
+- name: Install Flannel network
+  become: true
+  when: inventory_hostname == "master"
+  shell: |
+    kubectl apply -f https://raw.githubusercontent.com/flannel-io/flannel/master/Documentation/kube-flannel.yml
+
+- name: Generate join command
+  become: true
+  when: inventory_hostname == "master"
+  shell: kubeadm token create --print-join-command
+  register: join_command
+
+- name: Join worker node to the cluster
+  become: true
+  when: inventory_hostname != "master"
+  shell: "{{ hostvars['master'].join_command.stdout }}"
+
+- name: Check cluster nodes
+  become: true
+  when: inventory_hostname == "master"
+  shell: kubectl get nodes -o wide
+  register: nodes_output
+
+- debug:
+    var: nodes_output.stdout
+  when: inventory_hostname == "master"

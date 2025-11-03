@@ -1,0 +1,14 @@
+FROM gcc:13.2
+
+WORKDIR /app
+
+# Copier uniquement le dossier app (comme spécifié dans le sujet)
+COPY ./app .
+
+RUN apt-get update && apt-get install -y make && rm -rf /var/lib/apt/lists/*
+
+RUN make
+
+RUN rm -rf *.o *.c *.h Makefile src/ obj
+
+CMD ["./compiled-app"]

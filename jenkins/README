@@ -1,0 +1,24 @@
+##
+## EPITECH PROJECT, 2025
+## G-DOP-500-COT-5-1-whanos-20
+## File description:
+## README
+##
+
+# 🧰 Jenkins - Projet Whanos
+
+## 🎯 Objectif
+Automatiser la construction et le déploiement des images Whanos (C, Java, JS, Python, Befunge).
+
+## 📂 Structure
+- `jobs/base-images/` : jobs de build par langage  
+- `jobs/build-all.groovy` : build global  
+- `jobs/link-project.groovy` : création automatique de pipelines pour dépôts externes  
+- `Dockerfile` : conteneur Jenkins configuré avec Docker  
+- `jenkins.yaml` : configuration optionnelle Jenkins as Code  
+
+## 🚀 Lancer Jenkins
+```bash
+cd jenkins
+docker build -t whanos-jenkins .
+docker run -d -p 8080:8080 -v /var/run/docker.sock:/var/run/docker.sock whanos-jenkins
