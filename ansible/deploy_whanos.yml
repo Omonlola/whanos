@@ -1,8 +1,0 @@
-- name: Deploy Whanos Infrastructure
-  hosts: all
-  become: yes
-  roles:
-    - role: common
-    - role: registry
-    - role: jenkins
-    - role: kubernetes
